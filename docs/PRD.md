@@ -147,7 +147,7 @@ External organizers or trusted helpers can be invited into a wedding workspace.
 
 They can access only explicitly assigned events, tasks, vendors, and documents, and only with the permitted capabilities for those resources.
 
-Any verified registered user, including someone who is a Collaborator in another wedding, can create their own wedding workspace and become its Owner.
+Any registered user, including someone who is a Collaborator in another wedding, can create their own wedding workspace and become its Owner.
 
 ## 5.6 Wedding Guests
 
@@ -167,7 +167,7 @@ They are managed as vendor records by wedding users.
 
 A Wedding represents the primary workspace of the application.
 
-Any verified registered user can create a wedding and become its initial Owner. Roles are wedding-specific, not global user types.
+Any registered user can create a wedding and become its initial Owner. Roles are wedding-specific, not global user types.
 
 During wedding creation, the user must select the wedding management type.
 
@@ -189,7 +189,7 @@ The wedding is initially managed by the groom's family.
 
 Both families participate in managing the same wedding workspace.
 
-The creator can be any verified registered user, including the bride, groom, parent, another family member, or someone collaborating in another wedding.
+The creator can be any registered user, including the bride, groom, parent, another family member, or someone collaborating in another wedding.
 
 The creator does not necessarily have to be the bride or groom.
 
@@ -354,7 +354,7 @@ Wedding Budget: Not Allowed
 Other Documents: Not Allowed
 ```
 
-Collaborator restrictions apply only inside the wedding where that role is held. Any verified registered user may create another wedding and become its Owner.
+Collaborator restrictions apply only inside the wedding where that role is held. Any registered user may create another wedding and become its Owner.
 
 ---
 
@@ -1119,7 +1119,6 @@ The application uses custom email/password authentication.
 Required authentication features:
 
 - Registration
-- Email verification
 - Login
 - Logout
 - Access token
@@ -1128,7 +1127,7 @@ Required authentication features:
 - Forgot password
 - Reset password
 
-Email verification and password-reset emails will be delivered through Resend.
+Users can sign in after registering with email and password. Signup does not verify email ownership. Password recovery remains planned and may use Resend.
 
 JWT tokens will use HttpOnly cookies.
 
@@ -1242,7 +1241,7 @@ The flow should remain understandable even for users with limited technical expe
 
 The MVP contains the following core features:
 
-1. Authentication and email verification
+1. Authentication
 2. Wedding workspace creation
 3. Bride Side / Groom Side / Joint management
 4. Multiple weddings per user
@@ -1358,7 +1357,7 @@ The agreed technology stack is:
 - JWT access and refresh tokens
 - HttpOnly cookies
 - Session table
-- Resend for authentication emails
+- Resend for future authentication emails
 
 **Supporting Services**
 
@@ -1434,6 +1433,6 @@ The following six groups remain open. Existing examples illustrate workflows, no
 3. **Future vendor financial boundaries:** The Budget and Expense MVP now has finalized currency, decimal, allocation, over-budget, side, and API rules. Any future relationship between vendor agreed prices and Expenses must be designed when vendor integration is approved; it is excluded from the current milestone.
 4. **Guest and RSVP statistics:** Which values count invitation groups versus people? How should wedding-wide totals handle guests invited to multiple events? What happens if an invited count is reduced below an existing RSVP?
 5. **Incomplete API contracts within approved features:** Finalize Google Places View Details and conversion of a typed location into coordinates. Payment status, payer summaries, and vendor-payment details are excluded from the Budget and Expense MVP rather than unresolved requirements.
-6. **Lifecycle and operational details:** Define archived-wedding access, dependent-record deletion, upload types/sizes and confirmation checks, S3/database failure handling, domain/HTTPS, and production secret management. Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session that rotation does not extend, a 24-hour single-use email-verification token, refresh-token rotation, and protected-request Session checks for prompt revocation. One atomic refresh wins; a losing request inside a five-second concurrency window receives a non-revoking conflict, while later stale-token reuse revokes the Session. Cookie-changing authentication routes require the exact trusted web Origin. Logout-all remains optional until explicitly selected.
+6. **Lifecycle and operational details:** Define archived-wedding access, dependent-record deletion, upload types/sizes and confirmation checks, S3/database failure handling, domain/HTTPS, and production secret management. Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session that rotation does not extend, refresh-token rotation, and protected-request Session checks for prompt revocation. One atomic refresh wins; a losing request inside a five-second concurrency window receives a non-revoking conflict, while later stale-token reuse revokes the Session. Cookie-changing authentication routes require the exact trusted web Origin. Logout-all remains optional until explicitly selected.
 
 The finalized collaborator, wedding-creation, ownership, delegation, financial-security, and no-shadcn/ui decisions take precedence over older illustrative wording in the other documents.

@@ -33,12 +33,10 @@ API production:
 - `DATABASE_URL`: Neon pooled connection string for application traffic.
 - `WEB_ORIGIN`: exact stable HTTPS URL of the web Vercel project, without a trailing slash.
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`: distinct cryptographically random secrets of at least 32 characters.
-- `RESEND_API_KEY`: private Resend key.
-- `AUTH_EMAIL_FROM`: sender accepted by Resend.
 
-Store database credentials, JWT secrets, and the Resend key as sensitive Vercel environment variables. Never place them in source files or `NEXT_PUBLIC_` variables.
+Store database credentials and JWT secrets as sensitive Vercel environment variables. Never place them in source files or `NEXT_PUBLIC_` variables.
 
-For permitted self-testing without a verified domain, keep the existing Resend development sender and send only to the address allowed by the Resend account. Email verification remains mandatory. A verified sending domain is required before sending verification messages to other recipients.
+Signup and sign-in do not require an email provider.
 
 ## Database and migrations
 
@@ -52,4 +50,4 @@ The `auth_rate_limit_buckets` migration must be applied before the prepared API 
 
 ## Production checks
 
-Deploy the API first, then configure `API_ORIGIN` and deploy the web project. Verify the health route, registration and self-test verification email, verification, login, refresh, logout, Secure HttpOnly cookies, and an authentication rate-limit response through the web hostname.
+Deploy the API first, then configure `API_ORIGIN` and deploy the web project. Verify the health route, registration, login, refresh, logout, Secure HttpOnly cookies, and an authentication rate-limit response through the web hostname.

@@ -33,29 +33,12 @@ export const loginRequestSchema = z
 
 export type LoginInput = z.infer<typeof loginRequestSchema>;
 
-export const verifyEmailRequestSchema = z.object({
-  token: z
-    .string()
-    .length(43, "The verification token is invalid.")
-    .regex(/^[A-Za-z0-9_-]+$/, "The verification token is invalid."),
-}).strict();
-
-export const resendVerificationRequestSchema = z.object({ email: emailSchema }).strict();
-
 export function parseRegisterRequest(body: unknown): RegisterInput {
   return parseRequest(registerRequestSchema, body);
 }
 
 export function parseLoginRequest(body: unknown): LoginInput {
   return parseRequest(loginRequestSchema, body);
-}
-
-export function parseVerifyEmailRequest(body: unknown) {
-  return parseRequest(verifyEmailRequestSchema, body);
-}
-
-export function parseResendVerificationRequest(body: unknown) {
-  return parseRequest(resendVerificationRequestSchema, body);
 }
 
 function parseRequest<T>(schema: z.ZodType<T>, body: unknown): T {

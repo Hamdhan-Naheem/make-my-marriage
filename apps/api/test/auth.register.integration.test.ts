@@ -3,23 +3,13 @@ import { after, before, describe, it } from "node:test";
 import * as argon2 from "argon2";
 import request from "supertest";
 import { configureTestDatabaseEnvironment } from "../src/config/test-database.js";
-import type { SendVerificationEmailInput, VerificationEmailSender } from "../src/modules/auth/verification-email.sender.js";
 
 configureTestDatabaseEnvironment();
 
-const [{ app }, { prisma }, { setVerificationEmailSenderForTests }] = await Promise.all([
+const [{ app }, { prisma }] = await Promise.all([
   import("../src/app.js"),
   import("../src/config/database.js"),
-  import("../src/modules/auth/auth.dependencies.js"),
 ]);
-
-class FakeVerificationEmailSender implements VerificationEmailSender {
-  sent: SendVerificationEmailInput[] = [];
-  async send(input: SendVerificationEmailInput): Promise<void> { this.sent.push(input); }
-}
-
-const emailSender = new FakeVerificationEmailSender();
-const restoreEmailSender = setVerificationEmailSenderForTests(emailSender);
 
 const emailPrefix = `signup-test-${Date.now()}`;
 
@@ -38,7 +28,6 @@ describe("POST /api/v1/auth/register", { concurrency: false }, () => {
   });
 
   after(async () => {
-    restoreEmailSender();
     await prisma.user.deleteMany({ where: { email: { startsWith: emailPrefix } } });
     await prisma.$disconnect();
   });
@@ -64,22 +53,19 @@ describe("POST /api/v1/auth/register", { concurrency: false }, () => {
     assert.deepEqual(response.body, {
       success: true,
       data: {
-        message: "If this email can be registered, use the verification message to continue. If it does not arrive, request a new link.",
+        message: "You can now try signing in with your email and password.",
       },
     });
-    assert.equal(JSON.stringify(response.body).includes("password"), false);
+    assert.equal(JSON.stringify(response.body).includes(password), false);
 
     const user = await prisma.user.findUniqueOrThrow({ where: { email: normalizedEmail } });
+    assert.equal(JSON.stringify(response.body).includes(user.passwordHash), false);
     assert.equal(user.emailVerifiedAt, null);
     assert.match(user.passwordHash, /^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     assert.equal(await argon2.verify(user.passwordHash, password), true);
     assert.equal(await argon2.verify(user.passwordHash, password.trim()), false);
     assert.equal(await prisma.session.count({ where: { userId: user.id } }), 0);
-    const verificationToken = await prisma.emailVerificationToken.findUniqueOrThrow({ where: { userId: user.id } });
-    const sent = emailSender.sent.find((email) => email.email === normalizedEmail);
-    assert.ok(sent);
-    assert.match(verificationToken.tokenHash, /^[a-f0-9]{64}$/);
-    assert.equal(JSON.stringify(verificationToken).includes(sent.rawToken), false);
+    assert.equal(await prisma.emailVerificationToken.count({ where: { userId: user.id } }), 0);
   });
 
   it("returns safe validation errors for invalid fields and unknown properties", async () => {
@@ -145,7 +131,6 @@ describe("POST /api/v1/auth/register", { concurrency: false }, () => {
 
     assert.deepEqual(responses.map((response) => response.status).sort(), [202, 202]);
     assert.equal(await prisma.user.count({ where: { email } }), 1);
-    assert.equal(emailSender.sent.filter((message) => message.email === email).length, 1);
   });
 
   it("rate-limits repeated registration attempts before hashing", async () => {

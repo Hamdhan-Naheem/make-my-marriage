@@ -19,7 +19,6 @@ This document defines the REST API contract for the Make My Marriage MVP.
 The API supports:
 
 - Authentication
-- Email verification
 - Password reset
 - User profile
 - Wedding management
@@ -296,18 +295,9 @@ Validate request
  ↓
 Normalize email
  ↓
-Check email does not exist
- ↓
 Hash password using Argon2id
  ↓
-Create user
- ↓
-Create email verification token
-with a 24-hour expiry
-  ↓
-Store only its SHA-256 hash
- ↓
-Send verification email using Resend
+Create user if the normalized email is unique
 ```
 
 Response:
@@ -316,16 +306,12 @@ Response:
 {
   "success": true,
   "data": {
-    "message": "If this email can be registered, use the verification message to continue. If it does not arrive, request a new link."
+    "message": "You can now try signing in with your email and password."
   }
 }
 ```
 
-New, duplicate, and concurrent duplicate submissions use the same honest response. It
-does not claim that an account was created or an email was sent. A new account and its
-hashed verification token are committed atomically before Resend delivery is attempted.
-If delivery fails, the account remains and the unusable token record is removed so the
-user can immediately request another link.
+New, duplicate, and concurrent duplicate submissions use the same response. Registration creates no session and sends no email. Duplicate submissions leave the existing account unchanged.
 
 Status:
 
@@ -335,81 +321,9 @@ Status:
 
 ---
 
-# 10. Verify Email
+# 10–11. Retired Signup Verification Endpoints
 
-```http
-POST /api/v1/auth/verify-email
-```
-
-Request:
-
-```json
-{
-  "token": "raw-verification-token"
-}
-```
-
-Processing:
-
-```text
-Hash incoming token
- ↓
-Find verification record
- ↓
-Check expiry
- ↓
-Check not already used
- ↓
-Atomically set user.emailVerifiedAt
- ↓
-Set token.usedAt
-```
-
-Response:
-
-```json
-{
-  "success": true,
-  "data": {
-    "message": "Email verified successfully."
-  }
-}
-```
-
----
-
-# 11. Resend Verification Email
-
-```http
-POST /api/v1/auth/resend-verification
-```
-
-Request:
-
-```json
-{
-  "email": "ahamed@example.com"
-}
-```
-
-The API should return a generic response even if the email does not exist.
-
-Example:
-
-```json
-{
-  "success": true,
-  "data": {
-    "message": "If the account exists, a verification email has been sent."
-  }
-}
-```
-
-This prevents account enumeration.
-
-Each user has one current email-verification-token record. Resending replaces
-its hash and expiry, which invalidates previous unused links. The token is
-single-use, expires after 24 hours, and is stored only as a SHA-256 hash.
+Signup no longer exposes email verification or resend endpoints.
 
 ---
 
@@ -435,8 +349,6 @@ Find user
  ↓
 Verify password
  ↓
-Check email verified
- ↓
 Create access JWT
  ↓
 Create refresh JWT
@@ -448,9 +360,7 @@ Create Session
 Set HttpOnly cookies
 ```
 
-Unverified users receive `403 EMAIL_VERIFICATION_REQUIRED` in every environment. There
-is no development bypass. Protected requests and refresh attempts also reject and
-revoke any existing Session whose user is not verified.
+Sign-in and session validation do not depend on email verification.
 
 Response:
 
@@ -487,8 +397,7 @@ Response:
     "id": "uuid",
     "firstName": "Ahamed",
     "lastName": "Mohamed",
-    "email": "ahamed@example.com",
-    "emailVerified": true
+    "email": "ahamed@example.com"
   }
 }
 ```
@@ -786,7 +695,7 @@ Status:
 201 Created
 ```
 
-Any verified registered user may create a wedding, even if they are a Collaborator in another wedding. No global role check may prohibit this. Wedding creation and its initial active Owner membership remain atomic.
+Any registered user may create a wedding, even if they are a Collaborator in another wedding. No global role check may prohibit this. Wedding creation and its initial active Owner membership remain atomic.
 
 ---
 
@@ -1117,7 +1026,7 @@ Create WeddingMember
 Set acceptedAt
 ```
 
-Revalidate the stored invitation's proposed role/capabilities against the inviter's current authority before acceptance grants access. An invitation must not bypass Owner-only ownership rules or Admin delegation limits. The accepting user must be verified. Expired/reissued invitations and inactive-member reinvitation behavior remain implementation-stage questions.
+Revalidate the stored invitation's proposed role/capabilities against the inviter's current authority before acceptance grants access. An invitation must not bypass Owner-only ownership rules or Admin delegation limits. The accepting user must be authenticated. Expired/reissued invitations and inactive-member reinvitation behavior remain implementation-stage questions.
 
 ---
 
@@ -2690,7 +2599,6 @@ Especially:
 ```text
 POST /auth/login
 POST /auth/register
-POST /auth/resend-verification
 POST /auth/forgot-password
 POST /auth/reset-password
 PUT /public/invitations/:token/rsvp
@@ -2771,7 +2679,6 @@ Password hashes
 Access tokens
 Refresh tokens
 Invitation tokens
-Verification tokens
 Reset tokens
 ```
 
@@ -2813,8 +2720,6 @@ documents
 AUTH
 
 POST   /api/v1/auth/register
-POST   /api/v1/auth/verify-email
-POST   /api/v1/auth/resend-verification
 POST   /api/v1/auth/login
 GET    /api/v1/auth/me
 POST   /api/v1/auth/refresh
@@ -3011,7 +2916,6 @@ Vendor appears in My Vendors
 ```text
 User registers
         ↓
-Email verification
         ↓
 Login
         ↓
@@ -3135,4 +3039,4 @@ Retain the implementation-stage groups in [PRD Section 41](PRD.md#41-implementat
 
 Invitation regeneration/storage and later resharing, inactive-member reinvitation, group-versus-person counting, cross-event guest totals, reduced invited counts, Google Places View Details, and typed-location lookup contracts remain unresolved. Payment status, payer summaries, and vendor-payment details are excluded from the current Budget and Expense scope.
 
-Archive/deletion behavior, upload completion/failure handling, and production HTTPS/secrets remain open. Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session, a 24-hour verification token, refresh-token rotation, protected-request Session checks, the Section 14 concurrent/stale-token behavior, and exact trusted-Origin checks on cookie-changing routes. Logout-all remains optional. Existing example payloads and flows do not silently settle the remaining questions, and none of them override the finalized access or financial-security rules.
+Archive/deletion behavior, upload completion/failure handling, and production HTTPS/secrets remain open. Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session, refresh-token rotation, protected-request Session checks, the Section 14 concurrent/stale-token behavior, and exact trusted-Origin checks on cookie-changing routes. Logout-all remains optional. Existing example payloads and flows do not silently settle the remaining questions, and none of them override the finalized access or financial-security rules.
