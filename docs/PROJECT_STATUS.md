@@ -6,7 +6,7 @@ Make My Marriage is a Sri Lankan wedding-planning application for couples, famil
 
 ## Overall development status
 
-**Application scaffold, public UI, PostgreSQL/Prisma foundation, authentication, email verification, wedding onboarding, wedding workspace creation/settings, end-to-end Events management, the Task Planner, and the complete Budget & Expense milestone are complete.** Password recovery, remaining business models, and third-party integrations remain pending.
+**Application scaffold, public UI, PostgreSQL/Prisma foundation, authentication, wedding onboarding, wedding workspace creation/settings, end-to-end Events management, the Task Planner, and the complete Budget & Expense milestone are complete.** Password recovery, remaining business models, and third-party integrations remain pending.
 
 ## Completed milestones
 
@@ -164,7 +164,13 @@ Make My Marriage is a Sri Lankan wedding-planning application for couples, famil
 
 **Verification recorded:** 16 unit tests and 14 HTTP integration tests passed against the separate migrated test database. Repository linting and type checks passed, frontend and API production builds passed, and a live Next.js-rewrite flow returned health 200, registration 201, login 200, current user 200, refresh 200, logout 204, and post-logout current user 401. The generated live-test account was removed from the test database. Authentication-aware navigation subsequently passed focused web linting, type checking, and a production build containing `/`, `/account`, `/login`, and `/register`.
 
-### Email Verification with Resend — Completed
+### Email Verification with Resend — Retired
+
+**Current behavior:** Signup sends no email. Users can sign in with their email and password whether or not a historical verification timestamp exists. Verification pages and API endpoints were removed. The legacy database fields and tables remain in place.
+
+**Removal checks:** Lint, type checks, production builds, and all 96 tests passed, including 37 integration tests against the isolated PostgreSQL test database. A local smoke test through the built frontend's API rewrite verified registration, immediate login, session refresh, wedding listing, and logout with Resend credentials absent. Browser interaction and production rollout were not verified.
+
+The original milestone is recorded below for project history.
 
 **Summary:** Completed registration verification delivery, secure token consumption, resend recovery, and the matching public frontend flow without adding password recovery.
 

@@ -79,7 +79,6 @@ The MVP avoids unnecessary infrastructure such as microservices, Kubernetes, Red
 - JWT refresh tokens
 - HttpOnly cookies
 - Session table
-- Email verification
 - Forgot/reset password
 
 ## Email
@@ -287,7 +286,6 @@ Example:
 /
 ├── login
 ├── register
-├── verify-email
 ├── forgot-password
 ├── reset-password
 │
@@ -659,7 +657,7 @@ side
 permissions
 ```
 
-Any verified registered user may create a wedding and become its initial Owner, even if they are a Collaborator in another wedding. There are no global wedding-role user types.
+Any registered user may create a wedding and become its initial Owner, even if they are a Collaborator in another wedding. There are no global wedding-role user types.
 
 ---
 
@@ -792,7 +790,6 @@ Cognito will not be used.
 Authentication features:
 
 - Register
-- Email verification
 - Login
 - Logout
 - Refresh token
@@ -812,27 +809,12 @@ POST /auth/register
  ↓
 Validate data
  ↓
-Check email uniqueness
- ↓
 Hash password using Argon2id
  ↓
-Create User
-emailVerified = false
- ↓
-Generate verification token
- ↓
-Store hashed verification token
- ↓
-Send verification email using Resend
- ↓
-User opens verification URL
- ↓
-Verify token
- ↓
-emailVerified = true
+Create User if the normalized email is unique
 ```
 
-Users must verify their email before fully accessing the application.
+Users can sign in after registration using their email and password. Signup sends no verification email.
 
 ---
 
@@ -848,8 +830,6 @@ POST /auth/login
 Find user
  ↓
 Verify Argon2id password hash
- ↓
-Check email verification
  ↓
 Generate Access JWT
  ↓
@@ -1018,12 +998,11 @@ Revoke active sessions
 
 # 27. Email Architecture
 
-Resend will handle transactional authentication emails.
+Resend is planned for future transactional authentication emails.
 
 Examples:
 
 ```text
-Email Verification
 Password Reset
 Password Changed Confirmation
 ```
@@ -1554,7 +1533,6 @@ Do not log:
 - Password hashes
 - JWT tokens
 - Refresh tokens
-- Email verification tokens
 - Password reset tokens
 
 More advanced logging can be introduced later if required.
@@ -1598,7 +1576,6 @@ Examples:
 /register
 /forgot-password
 /reset-password
-/resend-verification
 ```
 
 ## SQL Injection Protection
@@ -2055,4 +2032,4 @@ The MVP therefore prioritizes understandable code, clear module boundaries, secu
 
 The implementation-stage groups remain recorded in [PRD Section 41](PRD.md#41-implementation-stage-questions). The initial Budget and Expense currency, decimal, allocation, over-budget, side, and API rules are finalized. Future vendor-to-Expense financial integration remains outside this milestone.
 
-Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session that rotation does not extend, a 24-hour single-use email-verification token, refresh-token rotation, and protected-request Session checks for prompt revocation. Concurrent refresh and stale-token reuse use the Section 24 behavior. Cookie-setting and cookie-changing authentication requests require an exact trusted `WEB_ORIGIN`; cookies use SameSite=Lax and become Secure in production. Upload completion/failure handling, domain/HTTPS, and production secret management remain open. Logout-all remains optional. None of these questions weaken the finalized access or financial-security rules.
+Authentication now uses a 15-minute access JWT, a fixed seven-day refresh session that rotation does not extend, refresh-token rotation, and protected-request Session checks for prompt revocation. Concurrent refresh and stale-token reuse use the Section 24 behavior. Cookie-setting and cookie-changing authentication requests require an exact trusted `WEB_ORIGIN`; cookies use SameSite=Lax and become Secure in production. Upload completion/failure handling, domain/HTTPS, and production secret management remain open. Logout-all remains optional. None of these questions weaken the finalized access or financial-security rules.

@@ -27,7 +27,7 @@ These documents are the source of truth. Finalized decisions override older illu
 
 - PostgreSQL is the relational database and Prisma is its only application ORM.
 - Authentication is custom email/password with Argon2id, JWT access and refresh tokens in HttpOnly cookies, and a Session table that stores refresh-token hashes. Never put tokens in Redux, localStorage, or sessionStorage.
-- Use Resend for verification and password-reset emails.
+- Signup and sign-in use email and password without email verification. Resend is reserved for future email flows such as password recovery.
 - Store documents in private Amazon S3 and use authorized presigned upload/download URLs.
 - Use Google Places only for simple vendor discovery; vendors do not have application accounts.
 - The approved learning deployment target is two Vercel Hobby projects (`apps/web` and `apps/api`) with one Neon Free PostgreSQL project, as defined in [Vercel and Neon Deployment](docs/Deployment-Vercel-Neon.md). AWS EC2/RDS/ECR and production Docker deployment are postponed. Logging remains `console.log` and `console.error`; never log passwords, hashes, tokens, or connection strings.
@@ -36,7 +36,7 @@ These documents are the source of truth. Finalized decisions override older illu
 ## Authorization and data protection
 
 - A valid JWT alone never permits another wedding's data. For every wedding-scoped request, enforce active membership and query resources with both the resource ID and wedding ID.
-- Roles are scoped to `WeddingMember`, never global user types. Any verified user may own one wedding and be a Collaborator in another.
+- Roles are scoped to `WeddingMember`, never global user types. Any registered user may own one wedding and be a Collaborator in another.
 - Owners have full wedding access. Only Owners can add, remove, or demote Owners. Every wedding must retain at least one active Owner, including during concurrent membership changes.
 - Admins operate only within their authorized side and delegated capabilities; they cannot manage ownership or grant a permission or resource scope they do not possess.
 - Family Members have only their granted capabilities and applicable side access.

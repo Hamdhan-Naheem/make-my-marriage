@@ -3,7 +3,7 @@
 Make My Marriage is an npm-workspaces monorepo with a Next.js frontend, an Express
 API, and a shared package. The public home page and authentication UI are present.
 Registration, Sign In, database-backed sessions, refresh rotation, logout, and the
-frontend authentication flow are implemented. Email verification, password recovery,
+frontend authentication flow are implemented. Password recovery,
 wedding features, and the remaining business models are still pending.
 
 ## Requirements
@@ -114,8 +114,6 @@ The API requires a PostgreSQL connection. Copy `apps/api/.env.example` to
 | `apps/api/.env` | `WEB_ORIGIN` | Trusted browser origin; `http://localhost:3000` locally |
 | `apps/api/.env` | `JWT_ACCESS_SECRET` | Required random secret of at least 32 characters |
 | `apps/api/.env` | `JWT_REFRESH_SECRET` | Required separate random secret of at least 32 characters |
-| `apps/api/.env` | `RESEND_API_KEY` | Private Resend API key for authentication email delivery |
-| `apps/api/.env` | `AUTH_EMAIL_FROM` | Verified sender used for authentication emails |
 | `apps/web/.env.local` | `API_ORIGIN` | `http://localhost:4000` |
 
 The root `.env.example` is a reference; root `.env` is not loaded automatically. Do
@@ -132,8 +130,7 @@ origin for a production build.
 
 Generate two different cryptographically random JWT secrets rather than keeping the
 example placeholders, and store them only in ignored `apps/api/.env`. Never commit or
-log secret values. The unverified-email bypass is rejected unless the database and web
-origin use confirmed local development settings; production startup rejects it.
+log secret values.
 
 Environment files, dependency folders, generated declarations/output, Next.js build
 files, and logs are ignored by Git. Example environment files remain trackable.
@@ -196,11 +193,7 @@ separate test database for `TEST_DATABASE_URL`.
 
 ## Authentication flow
 
-- `/register` creates an unverified account and verification token, then requests
-  delivery through Resend. Its generic response does not reveal whether an account
-  already exists or whether delivery succeeded.
-- `/verify-email` consumes a 24-hour, single-use verification link, while
-  `/resend-verification` replaces the current unused link after its cooldown.
+- `/register` creates an account without sending email. New and duplicate registrations receive the same response and can proceed to the sign-in page.
 - `/login` creates a fixed seven-day Session and sets 15-minute access and rotating
   refresh JWTs in HttpOnly, SameSite=Lax cookies. Production cookies are Secure.
 - `/account` loads the safe current-user response from `/api/v1/auth/me` and provides
@@ -208,9 +201,7 @@ separate test database for `TEST_DATABASE_URL`.
 - Tokens are never returned in JSON or stored in Redux, `localStorage`, or
   `sessionStorage`. PostgreSQL stores only the SHA-256 refresh-token hash.
 
-Email verification is required for every environment. Unverified users cannot sign in,
-refresh an old session, or access authenticated routes. Forgot Password and Reset
-Password remain future work.
+Email and password are sufficient to sign in. Forgot Password and Reset Password remain future work.
 
 ## Verify the scaffold
 
@@ -256,7 +247,7 @@ authentication, sessions, cookie behavior, refresh races, revocation, and logout
 ## Scope
 
 Redux Toolkit remains the approved state-management library; authentication tokens are
-never Redux state. Email verification, password recovery, remaining business models,
+never Redux state. Password recovery, remaining business models,
 integrations, application containerization, AWS deployment, and all wedding features
 remain separate tasks. Do not use shadcn/ui, alternative package managers, or monorepo
 orchestration frameworks. Do not commit or push automatically.

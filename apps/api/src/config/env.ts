@@ -18,8 +18,6 @@ const envSchema = z.object({
     .string()
     .min(32, "JWT_REFRESH_SECRET must contain at least 32 characters.")
     .refine((value) => !value.startsWith("replace-with-"), "JWT_REFRESH_SECRET must not use the example placeholder."),
-  RESEND_API_KEY: z.string().trim().min(1, "RESEND_API_KEY is required."),
-  AUTH_EMAIL_FROM: z.string().trim().min(1, "AUTH_EMAIL_FROM is required."),
 }).superRefine((value, context) => {
   if (value.JWT_ACCESS_SECRET === value.JWT_REFRESH_SECRET) {
     context.addIssue({

@@ -19,7 +19,6 @@ The database must support:
 
 - User authentication
 - Sessions
-- Email verification
 - Password reset
 - Multiple weddings per user
 - Wedding roles and permissions
@@ -269,23 +268,7 @@ Optional last name.
 
 ### email_verified_at
 
-Nullable timestamp.
-
-If:
-
-```text
-NULL
-```
-
-the email has not been verified.
-
-If:
-
-```text
-2026-09-20T08:20:00Z
-```
-
-the account has been verified.
+Legacy nullable timestamp retained for existing data. Signup and authorization do not use it.
 
 ### created_at
 
@@ -374,49 +357,9 @@ Session revoked
 
 ---
 
-# 7. Email Verification Token
+# 7. Legacy Email Verification Token
 
-```text
-email_verification_tokens
------------------------------------------
-id
-user_id
-token_hash
-expires_at
-used_at
-created_at
-```
-
-Flow:
-
-```text
-Register
- ↓
-Create token
- ↓
-Hash token
- ↓
-Store token hash
- ↓
-Send raw token through Resend
- ↓
-User clicks link
- ↓
-Hash supplied token
- ↓
-Compare
- ↓
-Verify email
-```
-
-The raw token should never be stored.
-
-Verification tokens expire after 24 hours and are single-use. They are created
-from cryptographically secure random bytes and stored only as 64-character
-hexadecimal SHA-256 hashes. Each user has at most one current verification-token
-record. Resending replaces that record's hash and expiry, invalidating every
-previous unused link. Email verification must update `used_at` and the user's
-`email_verified_at` together in one transaction.
+The existing table and migration are retained to preserve deployed data and migration history. The application no longer issues or consumes these tokens.
 
 ---
 
@@ -627,7 +570,7 @@ role = FAMILY_MEMBER
 
 This is why the role belongs to `wedding_members`, not `users`.
 
-Any verified registered user can create a wedding and become its initial Owner. A Collaborator in one wedding can be an Owner in another.
+Any registered user can create a wedding and become its initial Owner. A Collaborator in one wedding can be an Owner in another.
 
 Owners have full wedding access. Admins have operational access within their authorized side and delegated permissions, and cannot manage ownership or grant permissions they do not possess. Family Members have only permitted capabilities. Collaborators require both permitted capabilities and explicit resource assignments.
 
@@ -1836,7 +1779,7 @@ INDEX(expires_at)
 UNIQUE(refresh_token_hash)
 ```
 
-## Email Verification Tokens
+## Legacy Email Verification Tokens
 
 ```text
 UNIQUE(user_id)
@@ -1992,7 +1935,7 @@ Sessions may be deleted after they have expired for a suitable period.
 
 ## Authentication Tokens
 
-Expired verification/reset tokens can periodically be cleaned up.
+Expired password-reset tokens can be cleaned up when password recovery is implemented.
 
 ---
 

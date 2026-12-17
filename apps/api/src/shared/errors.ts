@@ -30,18 +30,6 @@ export class InvalidCredentialsError extends AppError {
   }
 }
 
-export class EmailVerificationRequiredError extends AppError {
-  constructor() {
-    super(403, "EMAIL_VERIFICATION_REQUIRED", "Verify your email address before signing in.");
-  }
-}
-
-export class InvalidVerificationTokenError extends AppError {
-  constructor() {
-    super(400, "INVALID_OR_EXPIRED_VERIFICATION_TOKEN", "This verification link is invalid or has expired.");
-  }
-}
-
 export class AuthenticationRequiredError extends AppError {
   constructor(message = "Authentication is required.") {
     super(401, "AUTHENTICATION_REQUIRED", message);
