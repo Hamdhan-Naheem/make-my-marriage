@@ -15,6 +15,15 @@ describe("authentication environment safeguards", () => {
     assert.doesNotThrow(() => parseEnv(base));
   });
 
+  it("accepts Vercel's managed PORT=0 value", () => {
+    const parsed = parseEnv({
+      ...base,
+      PORT: "0",
+    });
+
+    assert.equal(parsed.PORT, 0);
+  });
+
   it("requires separate access and refresh signing secrets", () => {
     assert.throws(() => parseEnv({
       ...base,
